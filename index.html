@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnionVent - AI Smart Onion Storage Dashboard</title>
+  <!-- Google Fonts: Inter, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#02070f',
+              900: '#050f1a',
+              850: '#071320',
+              800: '#0a1e35',
+              750: '#0f2744',
+              700: '#143155',
+            },
+            neon: {
+              green: '#10b981',   // emerald-500
+              cyan: '#06b6d4',    // cyan-500
+              orange: '#f97316',  // orange-500
+              red: '#ef4444',     // red-500
+              blue: '#3b82f6'     // blue-500
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          boxShadow: {
+            'glow-green': '0 0 15px rgba(16, 185, 129, 0.25)',
+            'glow-cyan': '0 0 15px rgba(6, 182, 212, 0.25)',
+            'glow-orange': '0 0 15px rgba(249, 115, 22, 0.25)',
+            'glow-red': '0 0 15px rgba(239, 68, 68, 0.25)',
+            'glow-blue': '0 0 15px rgba(59, 130, 246, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050f1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #143155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1b4273;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fan-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fan-rot-slow {
+      animation: fan-spin 3s linear infinite;
+    }
+    .fan-rot-med {
+      animation: fan-spin 1.5s linear infinite;
+    }
+    .fan-rot-fast {
+      animation: fan-spin 0.8s linear infinite;
+    }
+    .fan-rot-max {
+      animation: fan-spin 0.4s linear infinite;
+    }
+
+    @keyframes pulse-glowing {
+      0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.4)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.9)); }
+    }
+    .pulse-glow {
+      animation: pulse-glowing 2s infinite ease-in-out;
+    }
+
+    @keyframes flow-dash {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .wind-arrow-flow {
+      stroke-dasharray: 8, 8;
+      animation: flow-dash 1.2s linear infinite;
+    }
+    .wind-arrow-flow-fast {
+      stroke-dasharray: 8, 8;
+      animation: flow-dash 0.6s linear infinite;
+    }
+    .wind-arrow-flow-max {
+      stroke-dasharray: 8, 8;
+      animation: flow-dash 0.3s linear infinite;
+    }
+
+    @keyframes mist-rise {
+      0% {
+        transform: translateY(0) scale(0.8) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-20px) scale(1.2) translateX(3px);
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(-45px) scale(1.6) translateX(-5px);
+        opacity: 0;
+      }
+    }
+    .mist-particle {
+      animation: mist-rise 3s infinite ease-out;
+    }
+    .mist-delay-1 { animation-delay: 0.5s; }
+    .mist-delay-2 { animation-delay: 1.1s; }
+    .mist-delay-3 { animation-delay: 1.8s; }
+    .mist-delay-4 { animation-delay: 2.3s; }
+
+    @keyframes battery-charge {
+      0% { height: 10%; opacity: 0.3; }
+      100% { height: 90%; opacity: 0.9; }
+    }
+    .charging-indicator {
+      animation: battery-charge 2.5s infinite linear;
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .glass-card {
+        border: 1px solid #ccc !important;
+        background: white !important;
+        box-shadow: none !important;
+        color: black !important;
+      }
+    }
+
+    /* Glassmorphism Classes */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Custom Switch style */
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #10b981;
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(100%);
+    }
+  </style>
+</head>
+<body class="bg-[#071320] text-slate-200 font-sans min-h-screen flex flex-col selection:bg-neon-cyan selection:text-navy-950 overflow-x-hidden">
+
+  <!-- ================= HEADER ================= -->
+  <header class="border-b border-white/5 bg-navy-900/85 sticky top-0 z-50 backdrop-blur-md px-4 py-3 lg:px-8 no-print">
+    <div class="max-w-[1700px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <!-- Logo: Custom SVG Onion with ventilation rings -->
+        <div class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-tr from-navy-800 to-navy-700 border border-white/10 shadow-lg group">
+          <svg class="w-7 h-7 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <!-- Onion shape -->
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M12 2C8 6 4 10 4 15a8 8 0 0016 0c0-5-4-9-8-13z" />
+            <!-- Inner rings of onion -->
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6c-2 2.5-4 5-4 9a4 4 0 008 0c0-4-2-6.5-4-9z" opacity="0.6"/>
+            <!-- Vent circulation path -->
+            <circle cx="12" cy="15" r="2" fill="currentColor" class="text-neon-cyan animate-pulse" />
+          </svg>
+          <div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-neon-green rounded-full border-2 border-navy-900 pulse-glow"></div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl lg:text-2xl font-bold font-display tracking-tight text-white">Onion<span class="text-neon-green">Vent</span></h1>
+            <span class="text-[9px] font-mono uppercase bg-neon-cyan/10 border border-neon-cyan/20 text-neon-cyan px-1.5 py-0.5 rounded tracking-widest">v4.0 AI-Core</span>
+          </div>
+          <p class="text-xs text-slate-400 font-medium">AI-Powered Smart Onion Storage Management System</p>
+        </div>
+      </div>
+
+      <!-- Quick Presets Panel (For Jury Quick Evaluation) -->
+      <div class="flex items-center gap-2 bg-navy-800/80 p-1 rounded-xl border border-white/5 max-w-full overflow-x-auto">
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider px-2 whitespace-nowrap">Presets:</span>
+        <button onclick="setStoragePreset('optimal')" class="text-xs bg-navy-750 hover:bg-navy-700 border border-white/5 text-neon-green px-2.5 py-1.5 rounded-lg font-medium transition whitespace-nowrap">❄️ Optimal</button>
+        <button onclick="setStoragePreset('summer')" class="text-xs bg-navy-750 hover:bg-navy-700 border border-white/5 text-neon-orange px-2.5 py-1.5 rounded-lg font-medium transition whitespace-nowrap">🔥 Summer Heat</button>
+        <button onclick="setStoragePreset('monsoon')" class="text-xs bg-navy-750 hover:bg-navy-700 border border-white/5 text-neon-cyan px-2.5 py-1.5 rounded-lg font-medium transition whitespace-nowrap">🌧️ Monsoon Wet</button>
+        <button onclick="setStoragePreset('curing')" class="text-xs bg-navy-750 hover:bg-navy-700 border border-white/5 text-yellow-400 px-2.5 py-1.5 rounded-lg font-medium transition whitespace-nowrap">🧅 Ideal Curing</button>
+      </div>
+
+      <!-- Live Indicators & Clock -->
+      <div class="flex items-center flex-wrap justify-end gap-3 lg:gap-5">
+        <!-- Cloud Sync -->
+        <div class="flex items-center gap-2 bg-navy-850 px-3 py-1.5 rounded-lg border border-white/5">
+          <i data-lucide="cloud-lightning" class="w-4 h-4 text-neon-cyan animate-bounce"></i>
+          <span class="text-xs font-mono text-slate-300">IoT Live Sync</span>
+          <span class="w-1.5 h-1.5 bg-neon-green rounded-full pulse-glow"></span>
+        </div>
+
+        <!-- Solar Power State -->
+        <div class="flex items-center gap-2 bg-navy-850 px-3 py-1.5 rounded-lg border border-white/5">
+          <i data-lucide="sun" class="w-4 h-4 text-yellow-400 animate-spin" style="animation-duration: 10s"></i>
+          <span class="text-xs font-mono text-slate-300" id="header-solar">340W</span>
+        </div>
+
+        <!-- Battery Percentage -->
+        <div class="flex items-center gap-2 bg-navy-850 px-3 py-1.5 rounded-lg border border-white/5">
+          <div class="relative w-5 h-3 border border-slate-400 rounded-sm p-0.5 flex items-center">
+            <div id="battery-fill-bar" class="bg-neon-green h-full rounded-sm" style="width: 84%"></div>
+            <div class="absolute -right-[3px] top-1/2 -translate-y-1/2 w-[2px] h-1.5 bg-slate-400 rounded-r-sm"></div>
+          </div>
+          <span class="text-xs font-mono text-slate-300" id="header-battery">84%</span>
+        </div>
+
+        <!-- Time & Date -->
+        <div class="text-right">
+          <div class="text-sm font-mono font-bold text-white tracking-wider" id="live-clock">12:45:32</div>
+          <div class="text-[10px] text-slate-400 uppercase font-mono tracking-widest" id="live-date">01 JUL 2026</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="flex-1 p-4 lg:p-6 max-w-[1700px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- ================= LEFT PANEL (ENVIRONMENT & CONTROL) ================= -->
+    <section class="lg:col-span-3 flex flex-col gap-6">
+
+      <!-- CARD 1: TEMPERATURE -->
+      <div id="temp-card" class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+        <!-- Card Background Highlight -->
+        <div class="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-neon-green/5 blur-2xl group-hover:bg-neon-green/10 transition duration-500"></div>
+        
+        <div class="flex justify-between items-start mb-3">
+          <span class="text-xs font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="thermometer" class="w-4 h-4 text-neon-green"></i> Ambient Temperature
+          </span>
+          <span id="temp-badge" class="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-green/10 text-neon-green border border-neon-green/20">Optimal</span>
+        </div>
+
+        <div class="flex items-end justify-between mt-2">
+          <div>
+            <span class="text-4xl lg:text-5xl font-bold font-display tracking-tight text-white" id="temp-value">31.8</span>
+            <span class="text-2xl text-slate-400 font-light ml-0.5">°C</span>
+          </div>
+
+          <!-- Vertical Thermometer SVG animation -->
+          <div class="h-16 w-6 bg-navy-900 border border-white/5 rounded-full relative flex items-end justify-center p-0.5">
+            <!-- Mercury level fill -->
+            <div id="thermometer-fill" class="bg-gradient-to-t from-neon-green to-emerald-400 w-full rounded-full transition-all duration-700 ease-out" style="height: 58%"></div>
+            <!-- Thermometer bulb -->
+            <div class="absolute bottom-0 w-4 h-4 rounded-full bg-neon-green flex items-center justify-center border border-navy-900 shadow-md">
+              <span class="w-1.5 h-1.5 bg-white rounded-full opacity-60"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Warning/Status line -->
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
+          <span id="temp-desc">Safe operational threshold</span>
+          <span class="font-mono">Target: 22.0°C - 28.0°C</span>
+        </div>
+      </div>
+
+      <!-- CARD 2: HUMIDITY -->
+      <div id="humidity-card" class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+        <!-- Card Background Highlight -->
+        <div class="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-neon-blue/5 blur-2xl group-hover:bg-neon-blue/10 transition duration-500"></div>
+
+        <div class="flex justify-between items-start mb-3">
+          <span class="text-xs font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="droplet" class="w-4 h-4 text-neon-cyan animate-pulse"></i> Relative Humidity
+          </span>
+          <span id="humidity-badge" class="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-blue/15 text-neon-cyan border border-neon-cyan/20">Critical</span>
+        </div>
+
+        <div class="flex items-end justify-between mt-2">
+          <div>
+            <span class="text-4xl lg:text-5xl font-bold font-display tracking-tight text-white" id="humidity-value">74</span>
+            <span class="text-2xl text-slate-400 font-light ml-0.5">%</span>
+          </div>
+
+          <!-- Animated Water Drop / Wave visualizer -->
+          <div class="w-12 h-12 rounded-full bg-navy-900/90 border border-white/5 overflow-hidden relative flex items-center justify-center">
+            <!-- Waving water background -->
+            <div id="humidity-wave" class="absolute bottom-0 w-[200%] h-[74%] bg-gradient-to-t from-neon-cyan/80 to-blue-500/50 rounded-[40%] animate-spin transition-all duration-1000" style="left: -50%; animation-duration: 6s"></div>
+            <!-- Icon floating on top -->
+            <i data-lucide="waves" class="w-5 h-5 text-white/40 relative z-10 animate-bounce" style="animation-duration: 4s"></i>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
+          <span id="humidity-desc">Risk of microbial sprouting</span>
+          <span class="font-mono">Ideal: 65% - 70%</span>
+        </div>
+      </div>
+
+      <!-- CARD 3: STORAGE CONDITION -->
+      <div id="condition-card" class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-neon-orange/5 opacity-50"></div>
+        
+        <span class="text-xs font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1.5 mb-3">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-neon-orange"></i> Overall Warehouse Status
+        </span>
+
+        <div class="text-center py-3">
+          <!-- Big State Display -->
+          <div id="status-card-text" class="text-3xl font-display font-extrabold text-neon-orange tracking-tight transition duration-500 uppercase">
+            WARNING
+          </div>
+          <p id="status-card-desc" class="text-xs text-slate-300 mt-1">High environmental sprouting risk identified</p>
+        </div>
+
+        <!-- Active Sensors Diagnostic List -->
+        <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 gap-2 text-xs font-mono">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-neon-green pulse-glow"></span>
+            <span class="text-slate-400">Temp Sensor</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-neon-green pulse-glow"></span>
+            <span class="text-slate-400">Humidity Sensor</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-neon-green pulse-glow"></span>
+            <span class="text-slate-400">Gas Sniffer</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-neon-green pulse-glow"></span>
+            <span class="text-slate-400">Thermal Cam</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-neon-green pulse-glow"></span>
+            <span class="text-slate-400">ESP32 Gateway</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-neon-green pulse-glow"></span>
+            <span class="text-slate-400">AI Edge Node</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4: INTERACTIVE CONTROLLERS (SANDBOX) -->
+      <div class="glass-card p-5 rounded-2xl border-neon-cyan/20 shadow-glow-cyan/5">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-xs font-mono text-white uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-4 h-4 text-neon-cyan"></i> Sandbox Simulation
+          </span>
+          
+          <!-- Mode Toggle: Live IoT vs Manual Sliders -->
+          <div class="flex items-center gap-1.5">
+            <span id="mode-text-label" class="text-[10px] font-mono text-neon-cyan">LIVE SIM</span>
+            <div class="relative inline-block w-9 align-middle select-none">
+              <input type="checkbox" name="toggle" id="manual-mode-toggle" onchange="toggleManualMode(this.checked)" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 border-transparent appearance-none cursor-pointer transition-transform duration-200 ease-in-out left-0 top-0.5" />
+              <label for="manual-mode-toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-navy-750 cursor-pointer">
+                <span class="toggle-dot block w-4 h-4 rounded-full bg-slate-300 shadow"></span>
+              </label>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">MANUAL</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+          Toggle manual overrides to adjust temperature or humidity, forcing immediate AI ventilation logic updates.
+        </p>
+
+        <!-- Temp Slider -->
+        <div class="mb-4">
+          <div class="flex justify-between text-xs font-mono mb-1">
+            <span class="text-slate-300">Set Temperature</span>
+            <span class="text-neon-orange" id="slider-temp-val">31.8°C</span>
+          </div>
+          <input type="range" id="temp-slider" min="15" max="45" step="0.5" value="31.8" oninput="handleSliderChange()" disabled
+                 class="w-full h-1.5 bg-navy-750 rounded-lg appearance-none cursor-pointer accent-neon-green disabled:opacity-40 disabled:cursor-not-allowed">
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-0.5">
+            <span>15°C</span>
+            <span>45°C</span>
+          </div>
+        </div>
+
+        <!-- Humidity Slider -->
+        <div>
+          <div class="flex justify-between text-xs font-mono mb-1">
+            <span class="text-slate-300">Set Humidity</span>
+            <span class="text-neon-cyan" id="slider-humidity-val">74%</span>
+          </div>
+          <input type="range" id="humidity-slider" min="30" max="95" step="1" value="74" oninput="handleSliderChange()" disabled
+                 class="w-full h-1.5 bg-navy-750 rounded-lg appearance-none cursor-pointer accent-neon-cyan disabled:opacity-40 disabled:cursor-not-allowed">
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-0.5">
+            <span>30%</span>
+            <span>95%</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= CENTER PANEL (SMART STORAGE SYSTEM) ================= -->
+    <section class="lg:col-span-6 flex flex-col gap-6">
+
+      <!-- SMART STORAGE WAREHOUSE ISOMETRIC SVG -->
+      <div class="glass-card p-4 rounded-2xl relative overflow-hidden flex flex-col">
+        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-neon-green via-neon-cyan to-neon-orange"></div>
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-bold font-display text-white uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="warehouse" class="w-4 h-4 text-neon-green"></i> Animated Smart Storage Facility
+            </h3>
+            <p class="text-xs text-slate-400">Interactive live schematic showing ventilation, duct arrays, and ultrasonic humidification</p>
+          </div>
+          <!-- Status Overlay -->
+          <div class="flex items-center gap-2 bg-navy-900/80 border border-white/5 px-2.5 py-1 rounded-lg">
+            <span class="w-2 h-2 rounded-full bg-neon-green animate-ping"></span>
+            <span class="text-[10px] font-mono font-medium text-slate-300 uppercase tracking-widest">W-02 Telemetry Feed</span>
+          </div>
+        </div>
+
+        <!-- ISOMETRIC WAREHOUSE CONTAINER -->
+        <div class="relative w-full aspect-[4/3] bg-navy-950/70 rounded-xl border border-white/5 overflow-hidden flex items-center justify-center p-2">
+          
+          <!-- Vector SVG Warehouse Drawing -->
+          <svg class="w-full h-full max-h-[420px]" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wall-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#143155" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#0a1e35" stop-opacity="0.6"/>
+              </linearGradient>
+              <linearGradient id="roof-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1e4273" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#143155" stop-opacity="0.8"/>
+              </linearGradient>
+              <linearGradient id="onion-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ea580c"/> <!-- orange-600 -->
+                <stop offset="100%" stop-color="#9a3412"/> <!-- orange-800 -->
+              </linearGradient>
+              <filter id="glow-blur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Grid Helper background (Isometric lines) -->
+            <path d="M 0,300 L 800,300 M 400,0 L 400,600" stroke="#143155" stroke-opacity="0.1" />
+            <path d="M 0,100 L 800,500 M 0,500 L 800,100" stroke="#143155" stroke-opacity="0.1" />
+
+            <!-- ================= WAREHOUSE SHELL ================= -->
+            <!-- Floor Outline -->
+            <polygon points="400,480 720,340 400,200 80,340" fill="#071320" stroke="#1e4273" stroke-opacity="0.3" stroke-width="2" />
+            
+            <!-- Back Walls -->
+            <polygon points="80,340 400,200 400,40 80,180" fill="url(#wall-grad)" stroke="#1e4273" stroke-opacity="0.2" />
+            <polygon points="400,200 720,340 720,180 400,40" fill="url(#wall-grad)" stroke="#1e4273" stroke-opacity="0.2" />
+
+            <!-- Roof Structure Frame -->
+            <polygon points="80,180 400,40 720,180 400,280" fill="url(#roof-grad)" stroke="#1e4273" stroke-opacity="0.4" stroke-width="1.5" />
+
+            <!-- Rooftop Solar Panels (Flat, isometric perspective) -->
+            <g transform="translate(0, -10)" id="solar-panel-graphic">
+              <!-- Solar glass panel border -->
+              <polygon points="200,110 320,60 380,85 260,135" fill="#0c4a6e" stroke="#0284c7" stroke-width="2" />
+              <!-- Solar grid segments -->
+              <line x1="230" y1="97" x2="290" y2="122" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5" />
+              <line x1="260" y1="85" x2="320" y2="110" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5" />
+              <line x1="290" y1="72" x2="350" y2="97" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5" />
+              <!-- Sparkle indicator dot -->
+              <circle cx="280" cy="98" r="4" fill="#fbbf24" class="pulse-glow" />
+            </g>
+
+            <!-- Solar connection wire to Battery -->
+            <path d="M 280,105 L 280,240 L 160,290" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4" class="wind-arrow-flow" />
+
+            <!-- ================= STACKED ONION BAG STORAGE RACKS ================= -->
+            <!-- Stack Left Column -->
+            <g transform="translate(180, 260)">
+              <!-- Row 1 -->
+              <rect x="0" y="20" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <rect x="45" y="20" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <!-- Row 2 -->
+              <rect x="10" y="-15" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <rect x="35" y="-15" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <!-- Texture detailing overlay -->
+              <circle cx="15" cy="35" r="2" fill="#fff" opacity="0.3"/>
+              <circle cx="65" cy="35" r="2" fill="#fff" opacity="0.3"/>
+              <circle cx="25" cy="0" r="2" fill="#fff" opacity="0.3"/>
+              <!-- Pallet Base -->
+              <polygon points="-10,50 95,50 115,60 10,60" fill="#78350f" opacity="0.8" />
+              <text x="35" y="42" fill="#fff" font-family="monospace" font-size="8" font-weight="bold" opacity="0.7">ONION</text>
+            </g>
+
+            <!-- Stack Right Column -->
+            <g transform="translate(380, 310)">
+              <!-- Row 1 -->
+              <rect x="0" y="20" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <rect x="45" y="20" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <!-- Row 2 -->
+              <rect x="10" y="-15" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <rect x="35" y="-15" width="40" height="30" rx="4" fill="url(#onion-grad)" stroke="#fdba74" stroke-width="1" />
+              <!-- Pallet Base -->
+              <polygon points="-10,50 95,50 115,60 10,60" fill="#78350f" opacity="0.8" />
+              <text x="35" y="42" fill="#fff" font-family="monospace" font-size="8" font-weight="bold" opacity="0.7">ONION</text>
+            </g>
+
+            <!-- ================= AXIAL ROOF EXHAUST FAN ================= -->
+            <!-- Fan Unit Enclosure Frame -->
+            <polygon points="560,110 650,70 680,85 590,125" fill="#334155" stroke="#475569" stroke-width="2" />
+            <!-- Inner Fan Circular Vent opening -->
+            <ellipse cx="615" cy="100" rx="24" ry="12" fill="#02070f" stroke="#1e293b" />
+            
+            <!-- SPINNING FAN BLADES (Rotated group controlled by JS) -->
+            <g id="axial-fan-blades-group" transform="translate(615, 100)" class="fan-rot-med" style="transform-origin: 0px 0px;">
+              <!-- Central axle pin -->
+              <circle cx="0" cy="0" r="3" fill="#f8fafc" />
+              <!-- Blade 1 -->
+              <path d="M-2,-3 L-20,-10 L-18,5 L-2,3 Z" fill="#94a3b8" opacity="0.9" />
+              <!-- Blade 2 -->
+              <path d="M2,-3 L20,-10 L18,5 L2,3 Z" fill="#94a3b8" opacity="0.9" />
+              <!-- Blade 3 -->
+              <path d="M-3,-2 L-10,-20 L5,-18 L3,-2 Z" fill="#cbd5e1" opacity="0.9" />
+              <!-- Blade 4 -->
+              <path d="M-3,2 L-10,20 L5,18 L3,2 Z" fill="#cbd5e1" opacity="0.9" />
+            </g>
+
+            <!-- Airflow arrow indicator lines flowing out of exhaust fan -->
+            <g opacity="0.8">
+              <path id="fan-wind-1" d="M 615,90 L 640,40" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" class="wind-arrow-flow" />
+              <path id="fan-wind-2" d="M 630,100 L 670,60" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" class="wind-arrow-flow" />
+            </g>
+
+            <!-- ================= HUMIDIFIER SYSTEM ================= -->
+            <!-- Humidifier Box on lower wall -->
+            <g transform="translate(120, 360)">
+              <polygon points="0,40 50,15 50,0 0,25" fill="#1e293b" stroke="#3b4f6c" stroke-width="1.5" />
+              <polygon points="50,15 100,40 100,25 50,0" fill="#0f172a" stroke="#3b4f6c" stroke-width="1.5" />
+              <!-- Glowing operational LED -->
+              <circle cx="50" cy="22" r="3" id="humidifier-led" fill="#10b981" class="pulse-glow" />
+              
+              <!-- Ultrasonic mist release pipe opening -->
+              <ellipse cx="50" cy="5" rx="8" ry="4" fill="#38bdf8" />
+            </g>
+
+            <!-- Animated Humidifier Mist / Water Vapor Particles -->
+            <g id="mist-g" transform="translate(170, 345)" class="opacity-100 transition-opacity duration-500">
+              <!-- Animated mist path curves & floating circles -->
+              <ellipse cx="5" cy="-10" rx="12" ry="6" fill="#38bdf8" opacity="0.15" class="mist-particle" filter="url(#glow-blur)" />
+              <ellipse cx="25" cy="-25" rx="18" ry="8" fill="#38bdf8" opacity="0.25" class="mist-particle mist-delay-1" filter="url(#glow-blur)" />
+              <circle cx="15" cy="-15" r="4" fill="#06b6d4" class="mist-particle mist-delay-2" />
+              <circle cx="35" cy="-30" r="3.5" fill="#3b82f6" class="mist-particle mist-delay-3" />
+              <ellipse cx="10" cy="-35" rx="14" ry="7" fill="#60a5fa" opacity="0.2" class="mist-particle mist-delay-4" filter="url(#glow-blur)" />
+            </g>
+
+            <!-- ================= VENTILATION AIR DUCTS ================= -->
+            <!-- Ducts mapping around roof framework -->
+            <path d="M 120,365 L 120,200 L 400,60" stroke="#475569" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" />
+            <path d="M 400,60 L 615,100" stroke="#475569" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" />
+            
+            <!-- Ducts output vents blowing fresh air down -->
+            <g transform="translate(250, 130)">
+              <rect x="0" y="0" width="12" height="6" rx="1" fill="#1e293b" stroke="#475569" />
+              <path d="M 6,6 L 6,25 L -5,35" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3" class="wind-arrow-flow" />
+            </g>
+            <g transform="translate(420, 110)">
+              <rect x="0" y="0" width="12" height="6" rx="1" fill="#1e293b" stroke="#475569" />
+              <path d="M 6,6 L 6,30 L 15,45" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3" class="wind-arrow-flow" />
+            </g>
+
+            <!-- ================= SENSORS, CAMERA & CLOUD SYNC ================= -->
+            <!-- Sensor Pod 1 hanging from duct -->
+            <g transform="translate(320, 200)">
+              <line x1="0" y1="0" x2="0" y2="25" stroke="#64748b" stroke-width="1" />
+              <circle cx="0" cy="25" r="4" fill="#1e293b" stroke="#06b6d4" />
+              <circle cx="0" cy="25" r="1.5" fill="#06b6d4" class="pulse-glow" />
+              <text x="8" y="28" fill="#cbd5e1" font-family="monospace" font-size="8">S-TEMP</text>
+            </g>
+
+            <!-- Sensor Pod 2 (Humidity Sniffer on back wall) -->
+            <g transform="translate(480, 230)">
+              <circle cx="0" cy="0" r="5" fill="#1e293b" stroke="#10b981" />
+              <circle cx="0" cy="0" r="2" fill="#10b981" class="pulse-glow" />
+              <text x="8" y="3" fill="#cbd5e1" font-family="monospace" font-size="8">S-HUM</text>
+            </g>
+
+            <!-- Wall Mounted HD Camera with light cone -->
+            <g transform="translate(680, 240)">
+              <path d="M 0,0 L -15,-5 L -15,10 Z" fill="#334155" stroke="#475569" />
+              <!-- Camera mount joint -->
+              <circle cx="3" cy="2" r="3" fill="#1e293b" />
+              <!-- Green active LED -->
+              <circle cx="-10" cy="2" r="1.5" fill="#10b981" class="pulse-glow" />
+              <!-- Wide FOV light cone overlay -->
+              <polygon points="-15,2 -220,100 -120,180" fill="#10b981" fill-opacity="0.04" />
+            </g>
+
+            <!-- Cloud Node in Space -->
+            <g transform="translate(620, 10)">
+              <!-- Tiny antenna link line -->
+              <line x1="-30" y1="5" x2="-10" y2="5" stroke="#06b6d4" stroke-dasharray="3,3" class="wind-arrow-flow" />
+            </g>
+
+          </svg>
+
+          <!-- Floating Info Badges inside Warehouse (Dynamic text) -->
+          <div class="absolute bottom-3 left-3 bg-navy-900/90 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-400 uppercase">Humidifier:</span>
+            <span id="warehouse-humidifier-badge" class="text-xs font-mono font-bold text-neon-green">ON [MEDIUM]</span>
+          </div>
+
+          <div class="absolute bottom-3 right-3 bg-navy-900/90 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-400 uppercase">Axial Fan:</span>
+            <span id="warehouse-fan-badge" class="text-xs font-mono font-bold text-neon-cyan">850 RPM [MED]</span>
+          </div>
+        </div>
+
+        <!-- SMART AI CONTROL LOGIC PROCESSOR BOX -->
+        <div class="mt-4 p-4 rounded-xl bg-navy-900/80 border border-white/5 relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono text-white flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-4 h-4 text-neon-orange"></i> AI Decision Core (Edge Analytics)
+            </span>
+            <span class="text-[9px] font-mono bg-neon-orange/10 border border-neon-orange/20 text-neon-orange px-2 py-0.5 rounded">Active Inference</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-navy-800/60 p-2.5 rounded-lg border border-white/5 flex flex-col justify-between">
+              <span class="text-slate-400 font-mono text-[10px]">CURRENT MATRIX:</span>
+              <div class="text-white font-semibold font-mono mt-1" id="ai-core-matrix">T: 31.8°C | H: 74%</div>
+            </div>
+            <div class="bg-navy-800/60 p-2.5 rounded-lg border border-white/5 flex flex-col justify-between">
+              <span class="text-slate-400 font-mono text-[10px]">AI INFERRED DECISION:</span>
+              <div class="text-neon-cyan font-semibold mt-1" id="ai-core-decision">Increase fan; Toggle fogger ON</div>
+            </div>
+            <div class="bg-navy-800/60 p-2.5 rounded-lg border border-white/5 flex flex-col justify-between">
+              <span class="text-slate-400 font-mono text-[10px]">STABILIZATION EST:</span>
+              <div class="text-yellow-400 font-semibold font-mono mt-1" id="ai-core-stabilization">18 Minutes</div>
+            </div>
+          </div>
+
+          <!-- Flowchart SVG mapping Sensors -> AI -> Outlets -->
+          <div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-400 overflow-x-auto gap-2">
+            <div class="flex items-center gap-1">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-neon-green"></i>
+              <span>Sensors</span>
+            </div>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-neon-green animate-pulse"></i>
+            <div class="flex items-center gap-1">
+              <i data-lucide="brain" class="w-3.5 h-3.5 text-neon-orange animate-pulse"></i>
+              <span class="text-white">AI Core</span>
+            </div>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-neon-orange animate-pulse"></i>
+            <div id="ai-flow-fan" class="flex items-center gap-1 transition duration-300">
+              <i data-lucide="fan" class="w-3.5 h-3.5 text-neon-cyan"></i>
+              <span>Axial Fan</span>
+            </div>
+            <div id="ai-flow-humidifier" class="flex items-center gap-1 transition duration-300">
+              <i data-lucide="droplet" class="w-3.5 h-3.5 text-neon-blue"></i>
+              <span>Humidifier</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL TIME GRAPH: TEMP & HUMIDITY TRACKER -->
+        <div class="mt-4 p-4 rounded-xl bg-navy-900/80 border border-white/5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-4 h-4 text-neon-cyan"></i> Real-time Telemetry Graph
+            </span>
+            <div class="flex items-center gap-3 text-[10px] font-mono">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-neon-orange inline-block"></span> Temp (°C)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-neon-cyan inline-block"></span> Hum (%)</span>
+            </div>
+          </div>
+
+          <!-- Inline Real-time SVG Chart -->
+          <div class="w-full h-32 relative bg-navy-950/70 rounded-lg p-1 border border-white/5">
+            <svg id="telemetry-chart" class="w-full h-full" viewBox="0 0 500 120" preserveAspectRatio="none">
+              <!-- Grid lines -->
+              <line x1="0" y1="30" x2="500" y2="30" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2,2" />
+              <line x1="0" y1="60" x2="500" y2="60" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2,2" />
+              <line x1="0" y1="90" x2="500" y2="90" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2,2" />
+              
+              <!-- Gradients for area fills -->
+              <defs>
+                <linearGradient id="temp-area-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f97316" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="hum-area-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Filled Areas under Curves -->
+              <path id="temp-area-path" d="" fill="url(#temp-area-grad)" />
+              <path id="hum-area-path" d="" fill="url(#hum-area-grad)" />
+
+              <!-- Polyline Stroke paths -->
+              <path id="temp-stroke-path" d="" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" class="transition-all duration-300" />
+              <path id="hum-stroke-path" d="" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" class="transition-all duration-300" />
+            </svg>
+            
+            <!-- Real-time dynamic vertical axes labels -->
+            <div class="absolute left-1 top-1 text-[8px] font-mono text-slate-500 flex flex-col justify-between h-full">
+              <span>90</span>
+              <span>60</span>
+              <span>30</span>
+            </div>
+            <div class="absolute right-1 bottom-1 text-[8px] font-mono text-slate-500">
+              Live Feed
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= RIGHT PANEL (AI FORECAST & ANALYTICS) ================= -->
+    <section class="lg:col-span-3 flex flex-col gap-6">
+
+      <!-- CARD 1: AI STORAGE ANALYSIS -->
+      <div class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+        <div class="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-neon-green/5 blur-2xl"></div>
+
+        <h3 class="text-xs font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1.5 mb-4">
+          <i data-lucide="heart" class="w-4 h-4 text-neon-green"></i> AI Onion Health Analytics
+        </h3>
+
+        <!-- Big Radial Progress Ring for Health -->
+        <div class="flex items-center justify-around mb-4">
+          <div class="relative w-24 h-24 flex items-center justify-center">
+            <!-- Background circle -->
+            <svg class="absolute top-0 left-0 w-full h-full -rotate-95" viewBox="0 0 36 36">
+              <path class="text-navy-750" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <!-- Highlight circle -->
+              <path id="health-ring" class="text-neon-green transition-all duration-1000 ease-out" stroke-dasharray="96, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="text-center relative z-10">
+              <span class="text-2xl font-bold font-display text-white" id="onion-health-val">96</span>
+              <span class="text-xs text-slate-400 font-medium">%</span>
+              <div class="text-[9px] uppercase tracking-wider font-mono text-slate-400">Health</div>
+            </div>
+          </div>
+
+          <!-- Vertical stats -->
+          <div class="flex flex-col gap-2.5">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Remaining Span:</span>
+              <span class="text-lg font-bold text-white font-mono" id="shelf-life-val">41 Days</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Spoilage Risk:</span>
+              <span class="text-sm font-semibold text-neon-orange font-mono" id="spoilage-risk-val">4.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Metrics -->
+        <div class="space-y-2.5 pt-3 border-t border-white/5">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Storage Efficiency</span>
+              <span class="font-mono text-white" id="storage-efficiency-val">94%</span>
+            </div>
+            <div class="h-1 bg-navy-750 rounded-full overflow-hidden">
+              <div id="storage-efficiency-bar" class="bg-neon-cyan h-full transition-all duration-1000" style="width: 94%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Thermal Uniformity</span>
+              <span class="font-mono text-white">98%</span>
+            </div>
+            <div class="h-1 bg-navy-750 rounded-full overflow-hidden">
+              <div class="bg-neon-green h-full" style="width: 98%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: AI MARKET PRICE FORECAST -->
+      <div class="glass-card p-5 rounded-2xl relative overflow-hidden group flex-1 flex flex-col justify-between">
+        <div class="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-neon-orange/5 blur-2xl"></div>
+
+        <div>
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="text-xs font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="coins" class="w-4 h-4 text-yellow-400 animate-bounce"></i> AI Market Price Forecast
+            </h3>
+            <span class="text-[9px] font-mono bg-neon-green/10 border border-neon-green/20 text-neon-green px-1.5 py-0.5 rounded uppercase tracking-wider font-semibold" id="recommendation-badge">
+              HOLD STOCK
+            </span>
+          </div>
+
+          <!-- Price Prediction Comparative Display -->
+          <div class="grid grid-cols-2 gap-4 bg-navy-900/60 p-3 rounded-xl border border-white/5 mb-4 text-center">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Current Price</span>
+              <span class="text-2xl font-bold font-display text-white">₹24<span class="text-xs text-slate-400 font-light font-sans">/kg</span></span>
+            </div>
+            <div class="border-l border-white/5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">30D Forecast</span>
+              <span class="text-2xl font-bold font-display text-neon-green">₹38<span class="text-xs text-slate-400 font-light font-sans">/kg</span></span>
+            </div>
+          </div>
+
+          <!-- Market Price Curve Chart (Weekly project) -->
+          <div class="h-28 bg-navy-950/70 rounded-lg p-2 border border-white/5 relative mb-4">
+            <svg id="market-chart" class="w-full h-full" viewBox="0 0 300 100" preserveAspectRatio="none">
+              <line x1="0" y1="25" x2="300" y2="25" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2,2" />
+              <line x1="0" y1="50" x2="300" y2="50" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2,2" />
+              <line x1="0" y1="75" x2="300" y2="75" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2,2" />
+              
+              <defs>
+                <linearGradient id="market-area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Filled projections -->
+              <path d="M 10,80 L 70,72 L 140,55 L 210,38 L 280,15 L 280,95 L 10,95 Z" fill="url(#market-area)" />
+              <path d="M 10,80 L 70,72 L 140,55 L 210,38 L 280,15" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
+              
+              <!-- Points with pulses -->
+              <circle cx="10" cy="80" r="3.5" fill="#10b981" />
+              <circle cx="70" cy="72" r="3" fill="#cbd5e1" />
+              <circle cx="140" cy="55" r="3" fill="#cbd5e1" />
+              <circle cx="210" cy="38" r="3" fill="#cbd5e1" />
+              <circle cx="280" cy="15" r="4" fill="#34d399" class="pulse-glow" />
+            </svg>
+            <div class="absolute inset-x-2 bottom-1 flex justify-between text-[8px] font-mono text-slate-500">
+              <span>Current</span>
+              <span>Wk 1</span>
+              <span>Wk 2</span>
+              <span>Wk 3</span>
+              <span>Wk 4</span>
+            </div>
+            <!-- Interactive Tooltip Overlay -->
+            <div class="absolute right-12 top-2 bg-navy-900 border border-white/10 px-1.5 py-0.5 rounded text-[8px] text-neon-green font-mono">
+              +58% growth projected
+            </div>
+          </div>
+
+          <!-- Explanation box -->
+          <div class="text-xs text-slate-300 leading-relaxed bg-navy-900/40 p-3 rounded-lg border border-white/5">
+            <span class="font-semibold text-white">AI Analyst:</span> "Based on historical market trends, seasonal arrivals, monsoon disruption models, and storage quality indexing, the AI expects significant price appreciation within 30 days."
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span>Prediction Confidence:</span>
+          <span class="text-neon-cyan font-bold" id="price-confidence-val">94%</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= BOTTOM SECTION (REAL-TIME SENSOR KPIs) ================= -->
+  <section class="p-4 lg:p-6 max-w-[1700px] w-full mx-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 no-print">
+    
+    <!-- KPI 1: Storage temperature -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-neon-green flex items-center gap-3">
+      <div class="bg-neon-green/10 p-2 rounded-lg text-neon-green">
+        <i data-lucide="thermometer" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Storage Temp</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-temp">31.8°C</span>
+      </div>
+    </div>
+
+    <!-- KPI 2: Humidity -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-neon-cyan flex items-center gap-3">
+      <div class="bg-neon-cyan/10 p-2 rounded-lg text-neon-cyan">
+        <i data-lucide="droplets" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Humidity</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-humidity">74%</span>
+      </div>
+    </div>
+
+    <!-- KPI 3: Fan RPM -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-purple-500 flex items-center gap-3">
+      <div class="bg-purple-500/10 p-2 rounded-lg text-purple-400">
+        <i data-lucide="fan" class="w-5 h-5 animate-spin" style="animation-duration: 3s"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Exhaust Fan</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-rpm">850 RPM</span>
+      </div>
+    </div>
+
+    <!-- KPI 4: Power Consumption -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-yellow-500 flex items-center gap-3">
+      <div class="bg-yellow-500/10 p-2 rounded-lg text-yellow-400">
+        <i data-lucide="zap" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Power Usage</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-power">450 W</span>
+      </div>
+    </div>
+
+    <!-- KPI 5: Solar Generation -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-orange-500 flex items-center gap-3">
+      <div class="bg-orange-500/10 p-2 rounded-lg text-orange-400">
+        <i data-lucide="sun" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Solar Input</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-solar">340 W</span>
+      </div>
+    </div>
+
+    <!-- KPI 6: Battery Percentage -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-teal-500 flex items-center gap-3">
+      <div class="bg-teal-500/10 p-2 rounded-lg text-teal-400">
+        <i data-lucide="battery" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Battery Bank</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-battery">84%</span>
+      </div>
+    </div>
+
+    <!-- KPI 7: Air Quality Index (AQI) -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-red-500 flex items-center gap-3">
+      <div class="bg-red-500/10 p-2 rounded-lg text-red-400">
+        <i data-lucide="wind" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Ethylene / CO₂</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-gas">120 ppm</span>
+      </div>
+    </div>
+
+    <!-- KPI 8: Dew point calculated -->
+    <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-blue-500 flex items-center gap-3">
+      <div class="bg-blue-500/10 p-2 rounded-lg text-blue-400">
+        <i data-lucide="thermometer-snowflake" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Dew Point</span>
+        <span class="text-lg font-bold text-white font-mono" id="kpi-dewpoint">26.8°C</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= ACTIONS / EXPORT UTILITIES ================= -->
+  <footer class="mt-auto border-t border-white/5 bg-navy-950 px-6 py-6 text-center no-print">
+    <div class="max-w-[1700px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      
+      <!-- Action triggers -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="triggerExport('report')" class="bg-navy-800 hover:bg-navy-750 text-white border border-white/10 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition shadow-lg hover:shadow-neon-cyan/5">
+          <i data-lucide="file-text" class="w-4 h-4 text-neon-cyan"></i> Export AI Report
+        </button>
+        <button onclick="triggerExport('csv')" class="bg-navy-800 hover:bg-navy-750 text-white border border-white/10 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition shadow-lg hover:shadow-neon-green/5">
+          <i data-lucide="download" class="w-4 h-4 text-neon-green"></i> Download IoT CSV
+        </button>
+        <button onclick="triggerExport('pdf')" class="bg-navy-800 hover:bg-navy-750 text-white border border-white/10 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition shadow-lg">
+          <i data-lucide="printer" class="w-4 h-4 text-yellow-400"></i> Print / Save PDF
+        </button>
+        <button onclick="toggleDemoMode()" id="demo-mode-btn" class="bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition hover:bg-neon-cyan/20">
+          <i data-lucide="play" class="w-4 h-4"></i> Pause IoT Demo
+        </button>
+      </div>
+
+      <!-- Copyright / Sub info -->
+      <div>
+        <p class="text-[11px] text-slate-400 font-mono">
+          OnionVent Storage Monitoring Node #IN-W2-0941 • Connected via ESP32 Gateway (WIFI-MESH)
+        </p>
+        <p class="text-[10px] text-slate-600 mt-1">
+          Designed for high-precision onion storage warehousing in line with Siemens Industrial Standards.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= POPUP DIALOGS / MODALS ================= -->
+  <!-- Floating alerts/modals for actions -->
+  <div id="export-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-navy-900 border border-white/10 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center text-neon-cyan">
+          <i data-lucide="cpu" class="w-5 h-5" id="modal-icon"></i>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold font-display text-white" id="modal-title">Exporting Report</h4>
+          <p class="text-xs text-slate-400">Generated by OnionVent AI Smart System</p>
+        </div>
+      </div>
+
+      <!-- Modal dynamic content body -->
+      <div id="modal-content" class="bg-navy-950 p-4 rounded-xl border border-white/5 font-mono text-xs text-slate-300 leading-relaxed max-h-72 overflow-y-auto mb-4">
+        Generating data...
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="bg-navy-800 hover:bg-navy-750 text-slate-300 border border-white/5 px-4 py-2 rounded-xl text-xs font-semibold transition">
+          Close
+        </button>
+        <button id="modal-action-btn" class="bg-neon-green hover:bg-emerald-600 text-navy-950 px-4 py-2 rounded-xl text-xs font-bold transition">
+          Download File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MASTER CONTROLLER JAVASCRIPT ================= -->
+  <script>
+    // Initialize Lucide icons on DOM Load
+    document.addEventListener("DOMContentLoaded", function () {
+      lucide.createIcons();
+      // Initialize rolling chart history
+      initChartHistory();
+    });
+
+    // Master App State
+    let state = {
+      temperature: 31.8,
+      humidity: 74,
+      manualMode: false,
+      isDemoPlaying: true,
+      batteryPercent: 84,
+      solarWatts: 340,
+      powerUsage: 450,
+      gasLevel: 120,
+      health: 96,
+      shelfLife: 41,
+      spoilageRisk: 4.0,
+      storageEfficiency: 94,
+      priceConfidence: 94,
+      chartHistory: [] // last 20 readings of {temp, hum}
+    };
+
+    // Initialize 20 historic telemetry points
+    function initChartHistory() {
+      const now = Date.now();
+      for(let i=0; i<20; i++) {
+        state.chartHistory.push({
+          temp: 28 + Math.sin(i * 0.4) * 3 + (Math.random() * 0.5),
+          hum: 65 + Math.cos(i * 0.4) * 8 + (Math.random() * 1.5)
+        });
+      }
+      drawRealTimeChart();
+    }
+
+    // Live clock ticks
+    setInterval(() => {
+      const clockEl = document.getElementById("live-clock");
+      const dateEl = document.getElementById("live-date");
+      if(clockEl) {
+        const d = new Date();
+        clockEl.textContent = d.toTimeString().split(' ')[0];
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        dateEl.textContent = `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      }
+    }, 1000);
+
+    // Live Simulation Loop (Drifts values naturally every second)
+    setInterval(() => {
+      if (state.isDemoPlaying && !state.manualMode) {
+        // Natural environmental drift
+        state.temperature += (Math.random() - 0.5) * 0.6;
+        state.humidity += (Math.random() - 0.5) * 1.5;
+
+        // Keep values in reasonable sandbox ranges
+        if (state.temperature < 16) state.temperature = 17;
+        if (state.temperature > 44) state.temperature = 42;
+        if (state.humidity < 35) state.humidity = 40;
+        if (state.humidity > 92) state.humidity = 88;
+
+        // Update Slider GUI inputs
+        document.getElementById("temp-slider").value = state.temperature.toFixed(1);
+        document.getElementById("humidity-slider").value = state.humidity;
+
+        // Drift secondary metrics
+        state.solarWatts += Math.round((Math.random() - 0.5) * 15);
+        if (state.solarWatts < 120) state.solarWatts = 120;
+        if (state.solarWatts > 450) state.solarWatts = 450;
+
+        state.gasLevel += Math.round((Math.random() - 0.5) * 6);
+        if (state.gasLevel < 40) state.gasLevel = 40;
+        if (state.gasLevel > 400) state.gasLevel = 400;
+
+        state.batteryPercent += (Math.random() > 0.6) ? 1 : ((Math.random() > 0.6) ? -1 : 0);
+        if (state.batteryPercent > 100) state.batteryPercent = 100;
+        if (state.batteryPercent < 15) state.batteryPercent = 15;
+
+        // Append to historic chart log
+        state.chartHistory.shift();
+        state.chartHistory.push({ temp: state.temperature, hum: state.humidity });
+
+        // Propagate state update
+        updateDashboard();
+      }
+    }, 1000);
+
+    // Preset selection updates values and disables simulator to allow direct inspection
+    function setStoragePreset(type) {
+      // De-active standard simulator and set to manual for static look, or keep simulated with overrides
+      state.manualMode = true;
+      document.getElementById("manual-mode-toggle").checked = true;
+      document.getElementById("temp-slider").disabled = false;
+      document.getElementById("humidity-slider").disabled = false;
+      document.getElementById("mode-text-label").textContent = "MANUAL";
+      document.getElementById("mode-text-label").className = "text-[10px] font-mono text-neon-orange";
+
+      switch(type) {
+        case 'optimal':
+          state.temperature = 22.4;
+          state.humidity = 66;
+          break;
+        case 'summer':
+          state.temperature = 39.5;
+          state.humidity = 48;
+          break;
+        case 'monsoon':
+          state.temperature = 28.1;
+          state.humidity = 89;
+          break;
+        case 'curing':
+          state.temperature = 26.0;
+          state.humidity = 68;
+          break;
+      }
+
+      // Update Slider representations
+      document.getElementById("temp-slider").value = state.temperature;
+      document.getElementById("humidity-slider").value = state.humidity;
+
+      // Update historic chart log with standard step changes
+      state.chartHistory.shift();
+      state.chartHistory.push({ temp: state.temperature, hum: state.humidity });
+
+      updateDashboard();
+    }
+
+    // Toggle manual slider override availability
+    function toggleManualMode(checked) {
+      state.manualMode = checked;
+      document.getElementById("temp-slider").disabled = !checked;
+      document.getElementById("humidity-slider").disabled = !checked;
+
+      const label = document.getElementById("mode-text-label");
+      if(checked) {
+        label.textContent = "MANUAL";
+        label.className = "text-[10px] font-mono text-neon-orange";
+      } else {
+        label.textContent = "LIVE SIM";
+        label.className = "text-[10px] font-mono text-neon-cyan";
+      }
+    }
+
+    // Active tracking slider events
+    function handleSliderChange() {
+      const tVal = parseFloat(document.getElementById("temp-slider").value);
+      const hVal = parseInt(document.getElementById("humidity-slider").value);
+
+      state.temperature = tVal;
+      state.humidity = hVal;
+
+      // Immediately log to real time chart on changes
+      state.chartHistory.shift();
+      state.chartHistory.push({ temp: state.temperature, hum: state.humidity });
+
+      updateDashboard();
+    }
+
+    // Toggle continuous running simulations (IoT feed ticks)
+    function toggleDemoMode() {
+      state.isDemoPlaying = !state.isDemoPlaying;
+      const btn = document.getElementById("demo-mode-btn");
+      if(state.isDemoPlaying) {
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> Pause IoT Demo`;
+        btn.className = "bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition hover:bg-neon-cyan/20";
+      } else {
+        btn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i> Resume IoT Demo`;
+        btn.className = "bg-neon-orange/10 border border-neon-orange/30 text-neon-orange px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition hover:bg-neon-orange/20";
+      }
+      lucide.createIcons();
+    }
+
+    // MASTER CALCULATION AND VIEW RENDER ENGINE
+    function updateDashboard() {
+      const temp = state.temperature;
+      const hum = state.humidity;
+
+      // 1. Calculate Exhaust Fan Speed (RPM) based on temperature
+      let fanRPM = 0;
+      let fanSpeedText = "STOPPED";
+      let fanClass = "";
+      let windFlowClass = "hidden";
+
+      if (temp >= 36) {
+        fanRPM = 1800;
+        fanSpeedText = "MAXIMUM RPM";
+        fanClass = "fan-rot-max";
+        windFlowClass = "wind-arrow-flow-max";
+      } else if (temp >= 33) {
+        fanRPM = 1200;
+        fanSpeedText = "FAST SPEED";
+        fanClass = "fan-rot-fast";
+        windFlowClass = "wind-arrow-flow-fast";
+      } else if (temp >= 30) {
+        fanRPM = 850;
+        fanSpeedText = "MEDIUM SPEED";
+        fanClass = "fan-rot-med";
+        windFlowClass = "wind-arrow-flow";
+      } else if (temp >= 28) {
+        fanRPM = 420;
+        fanSpeedText = "SLOW VENT";
+        fanClass = "fan-rot-slow";
+        windFlowClass = "wind-arrow-flow";
+      } else {
+        fanRPM = 0;
+        fanSpeedText = "STOPPED [OFF]";
+        fanClass = "";
+        windFlowClass = "hidden";
+      }
+
+      // Calculate Power consumption based on equipment running
+      state.powerUsage = 150 + Math.round((fanRPM / 1800) * 200);
+
+      // 2. Calculate Humidifier state based on humidity
+      let humidifierOn = false;
+      let humidifierText = "OFF";
+      let mistIntensity = "NONE";
+      
+      // Hysteresis control or simple threshold logic
+      if (hum < 65) {
+        humidifierOn = true;
+        humidifierText = "ON";
+        state.powerUsage += 80; // active humidifier load
+        if (hum < 50) {
+          mistIntensity = "HIGH";
+        } else {
+          mistIntensity = "MEDIUM";
+        }
+      } else {
+        humidifierOn = false;
+        humidifierText = "OFF";
+        mistIntensity = "NONE";
+      }
+
+      // 3. Determine Storage Condition State
+      let condText = "EXCELLENT";
+      let condDesc = "Optimal atmospheric balance. Highly stable.";
+      let condColorClass = "text-neon-green bg-neon-green/10 border-neon-green/30 shadow-glow-green/10";
+      let cardBorderClass = "border-neon-green/20 shadow-glow-green/5";
+      
+      if (temp > 34 || hum > 85) {
+        condText = "CRITICAL";
+        condDesc = "Danger zone! Sprouting or soft rot threshold crossed.";
+        condColorClass = "text-neon-red bg-neon-red/10 border-neon-red/30 shadow-glow-red/15";
+        cardBorderClass = "border-neon-red/30 shadow-glow-red/10";
+      } else if (temp >= 30 || hum < 55 || hum > 75) {
+        condText = "WARNING";
+        condDesc = "Suboptimal storage condition. High sprouting risk.";
+        condColorClass = "text-neon-orange bg-neon-orange/10 border-neon-orange/30 shadow-glow-orange/15";
+        cardBorderClass = "border-neon-orange/20 shadow-glow-orange/5";
+      } else if (temp < 28 && hum >= 60 && hum <= 70) {
+        condText = "EXCELLENT";
+        condDesc = "Optimal atmospheric balance. High health preservation.";
+        condColorClass = "text-neon-green bg-neon-green/10 border-neon-green/30 shadow-glow-green/10";
+        cardBorderClass = "border-neon-green/20 shadow-glow-green/5";
+      } else {
+        condText = "GOOD";
+        condDesc = "Acceptable parameters. Minor cooling recommended.";
+        condColorClass = "text-neon-cyan bg-neon-cyan/10 border-neon-cyan/30 shadow-glow-cyan/10";
+        cardBorderClass = "border-neon-cyan/20 shadow-glow-cyan/5";
+      }
+
+      // Calculate health & spoilage indexes dynamically
+      let onionHealth = 100 - Math.max(0, (temp - 25) * 1.5) - Math.max(0, (hum - 68) * 0.6);
+      if (onionHealth > 100) onionHealth = 100;
+      if (onionHealth < 40) onionHealth = 40;
+      state.health = Math.round(onionHealth);
+
+      let risk = Math.max(2, (temp - 20) * 1.8 + (hum - 60) * 0.9);
+      if (risk > 98) risk = 98;
+      if (risk < 2) risk = 2;
+      state.spoilageRisk = risk.toFixed(1);
+
+      let life = Math.max(3, 120 - Math.round((temp - 15) * 4 + (hum - 50) * 1.5));
+      if (life > 180) life = 180;
+      state.shelfLife = life;
+
+      state.storageEfficiency = Math.round(98 - Math.max(0, (temp - 25) * 0.5) - Math.max(0, (hum - 70) * 0.3));
+
+      // Calculate confidence index based on sliders
+      let confidence = Math.round(98 - Math.abs(30 - temp) * 0.8 - Math.abs(65 - hum) * 0.2);
+      if (confidence > 98) confidence = 98;
+      if (confidence < 45) confidence = 45;
+      state.priceConfidence = confidence;
+
+      // 4. Update Left Panel UI
+      document.getElementById("temp-value").textContent = temp.toFixed(1);
+      document.getElementById("humidity-value").textContent = hum;
+      document.getElementById("slider-temp-val").textContent = `${temp.toFixed(1)}°C`;
+      document.getElementById("slider-humidity-val").textContent = `${hum}%`;
+
+      // Update temperature card glows and badges
+      const tempCard = document.getElementById("temp-card");
+      const tempBadge = document.getElementById("temp-badge");
+      const tempFill = document.getElementById("thermometer-fill");
+      tempFill.style.height = `${Math.min(100, Math.max(10, (temp - 15) * 3.3))}%`;
+
+      if (temp > 30) {
+        tempCard.className = "glass-card p-5 rounded-2xl relative overflow-hidden group border-neon-orange/20 shadow-glow-orange/5";
+        tempBadge.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-orange/10 text-neon-orange border border-neon-orange/20";
+        tempBadge.textContent = "High";
+        document.getElementById("temp-desc").textContent = "Heat threshold crossed. Ventilation active.";
+      } else if (temp < 28) {
+        tempCard.className = "glass-card p-5 rounded-2xl relative overflow-hidden group border-neon-green/20 shadow-glow-green/5";
+        tempBadge.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-green/10 text-neon-green border border-neon-green/20";
+        tempBadge.textContent = "Cool / Normal";
+        document.getElementById("temp-desc").textContent = "Safe storage threshold";
+      } else {
+        tempCard.className = "glass-card p-5 rounded-2xl relative overflow-hidden group";
+        tempBadge.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-yellow-400/10 text-yellow-400 border border-yellow-400/20";
+        tempBadge.textContent = "Moderate";
+        document.getElementById("temp-desc").textContent = "Within tolerable margins.";
+      }
+
+      // Update humidity wave heights and badges
+      const humidityCard = document.getElementById("humidity-card");
+      const humidityBadge = document.getElementById("humidity-badge");
+      const waveEl = document.getElementById("humidity-wave");
+      waveEl.style.height = `${hum}%`;
+
+      if (hum > 72) {
+        humidityCard.className = "glass-card p-5 rounded-2xl relative overflow-hidden group border-neon-red/20 shadow-glow-red/5";
+        humidityBadge.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-red/10 text-neon-red border border-neon-red/20";
+        humidityBadge.textContent = "Critical Moist";
+        document.getElementById("humidity-desc").textContent = "High relative humidity sprouts hazard.";
+      } else if (hum < 65) {
+        humidityCard.className = "glass-card p-5 rounded-2xl relative overflow-hidden group border-neon-cyan/20 shadow-glow-cyan/5";
+        humidityBadge.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/20";
+        humidityBadge.textContent = "Under Optimum";
+        document.getElementById("humidity-desc").textContent = "Low moisture. Ultrasonic mist active.";
+      } else {
+        humidityCard.className = "glass-card p-5 rounded-2xl relative overflow-hidden group border-neon-green/20 shadow-glow-green/5";
+        humidityBadge.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider bg-neon-green/10 text-neon-green border border-neon-green/20";
+        humidityBadge.textContent = "Ideal Range";
+        document.getElementById("humidity-desc").textContent = "Humidity stable. Curing/Drying inactive.";
+      }
+
+      // Update storage overall card
+      const condCardText = document.getElementById("status-card-text");
+      const condCardDesc = document.getElementById("status-card-desc");
+      condCardText.textContent = condText;
+      condCardDesc.textContent = condDesc;
+      condCardText.className = `text-3xl font-display font-extrabold tracking-tight transition duration-500 uppercase ${condText === 'CRITICAL' ? 'text-neon-red' : condText === 'WARNING' ? 'text-neon-orange' : condText === 'GOOD' ? 'text-neon-cyan' : 'text-neon-green'}`;
+
+      // 5. Update Center Panel Isometric Ventilators
+      const blades = document.getElementById("axial-fan-blades-group");
+      if (blades) {
+        // Change blade animation class
+        blades.className = fanClass;
+      }
+
+      // Update wind arrow paths
+      const arrow1 = document.getElementById("fan-wind-1");
+      const arrow2 = document.getElementById("fan-wind-2");
+      if (arrow1 && arrow2) {
+        arrow1.className = windFlowClass;
+        arrow2.className = windFlowClass;
+      }
+
+      // Update Humidifier Mist Generator
+      const mistG = document.getElementById("mist-g");
+      const humLED = document.getElementById("humidifier-led");
+      if (mistG) {
+        if (humidifierOn) {
+          mistG.style.opacity = "1";
+          humLED.setAttribute("fill", "#10b981");
+        } else {
+          mistG.style.opacity = "0";
+          humLED.setAttribute("fill", "#64748b");
+        }
+      }
+
+      // Update decision overlay texts
+      document.getElementById("warehouse-humidifier-badge").textContent = humidifierOn ? `ON [${mistIntensity}]` : "OFF [STABLE]";
+      document.getElementById("warehouse-humidifier-badge").className = `text-xs font-mono font-bold ${humidifierOn ? 'text-neon-blue' : 'text-slate-500'}`;
+      
+      document.getElementById("warehouse-fan-badge").textContent = fanRPM > 0 ? `${fanRPM} RPM` : "OFF [STOPPED]";
+      document.getElementById("warehouse-fan-badge").className = `text-xs font-mono font-bold ${fanRPM > 0 ? 'text-neon-cyan' : 'text-slate-500'}`;
+
+      // Update AI Core matrix/decision displays
+      document.getElementById("ai-core-matrix").textContent = `T: ${temp.toFixed(1)}°C | H: ${hum}%`;
+      
+      let aiDecisionStr = "";
+      let aiTimeStr = "Stable";
+      if (temp > 30 && hum > 72) {
+        aiDecisionStr = "Ventilators MAXIMUM; Humidifier OFF";
+        aiTimeStr = "24 Minutes";
+      } else if (temp > 30 && hum < 65) {
+        aiDecisionStr = "Ventilators MED-SPEED; Humidifier ON";
+        aiTimeStr = "18 Minutes";
+      } else if (temp < 28 && hum < 65) {
+        aiDecisionStr = "Ventilators STOPPED; Humidifier ON";
+        aiTimeStr = "12 Minutes";
+      } else if (temp < 28 && hum > 72) {
+        aiDecisionStr = "Ventilators SLOW-VENT; Humidifier OFF";
+        aiTimeStr = "15 Minutes";
+      } else {
+        aiDecisionStr = "Atmosphere Optimal; Passive mode";
+        aiTimeStr = "Stable";
+      }
+      document.getElementById("ai-core-decision").textContent = aiDecisionStr;
+      document.getElementById("ai-core-stabilization").textContent = aiTimeStr;
+
+      // Update flowchart visual states
+      const flowFan = document.getElementById("ai-flow-fan");
+      const flowHum = document.getElementById("ai-flow-humidifier");
+      if (fanRPM > 0) {
+        flowFan.className = "flex items-center gap-1 text-neon-cyan font-bold scale-105 transition-all duration-300";
+      } else {
+        flowFan.className = "flex items-center gap-1 text-slate-500 opacity-50 scale-100 transition-all duration-300";
+      }
+      if (humidifierOn) {
+        flowHum.className = "flex items-center gap-1 text-neon-blue font-bold scale-105 transition-all duration-300";
+      } else {
+        flowHum.className = "flex items-center gap-1 text-slate-500 opacity-50 scale-100 transition-all duration-300";
+      }
+
+      // Redraw real-time chart paths
+      drawRealTimeChart();
+
+      // 6. Update Right Panel AI Core Health Ring
+      const healthRing = document.getElementById("health-ring");
+      if (healthRing) {
+        healthRing.setAttribute("stroke-dasharray", `${state.health}, 100`);
+        // Color transition based on health
+        if (state.health > 90) {
+          healthRing.setAttribute("class", "text-neon-green transition-all duration-1000");
+          document.getElementById("onion-health-val").className = "text-2xl font-bold font-display text-neon-green";
+        } else if (state.health > 75) {
+          healthRing.setAttribute("class", "text-neon-cyan transition-all duration-1000");
+          document.getElementById("onion-health-val").className = "text-2xl font-bold font-display text-neon-cyan";
+        } else {
+          healthRing.setAttribute("class", "text-neon-orange transition-all duration-1000");
+          document.getElementById("onion-health-val").className = "text-2xl font-bold font-display text-neon-orange";
+        }
+      }
+      document.getElementById("onion-health-val").textContent = state.health;
+      document.getElementById("shelf-life-val").textContent = `${state.shelfLife} Days`;
+      document.getElementById("spoilage-risk-val").textContent = `${state.spoilageRisk}%`;
+      document.getElementById("storage-efficiency-val").textContent = `${state.storageEfficiency}%`;
+      document.getElementById("storage-efficiency-bar").style.width = `${state.storageEfficiency}%`;
+
+      // Update market predictions based on quality/confidence
+      document.getElementById("price-confidence-val").textContent = `${state.priceConfidence}%`;
+      const recBadge = document.getElementById("recommendation-badge");
+      if (state.health < 80) {
+        recBadge.textContent = "RELEASE STOCK";
+        recBadge.className = "text-[9px] font-mono bg-neon-red/10 border border-neon-red/20 text-neon-red px-1.5 py-0.5 rounded uppercase tracking-wider font-semibold";
+      } else {
+        recBadge.textContent = "HOLD STOCK";
+        recBadge.className = "text-[9px] font-mono bg-neon-green/10 border border-neon-green/20 text-neon-green px-1.5 py-0.5 rounded uppercase tracking-wider font-semibold";
+      }
+
+      // 7. Update Bottom KPIs
+      document.getElementById("kpi-temp").textContent = `${temp.toFixed(1)}°C`;
+      document.getElementById("kpi-humidity").textContent = `${hum}%`;
+      document.getElementById("kpi-rpm").textContent = fanRPM > 0 ? `${fanRPM} RPM` : "0 RPM";
+      document.getElementById("kpi-power").textContent = `${state.powerUsage} W`;
+      document.getElementById("kpi-solar").textContent = `${state.solarWatts} W`;
+      document.getElementById("kpi-battery").textContent = `${state.batteryPercent}%`;
+      document.getElementById("kpi-gas").textContent = `${state.gasLevel} ppm`;
+      
+      // Calculate dew point: simple Magnus-Tetens approximation
+      const a = 17.27;
+      const b = 237.7;
+      const alpha = ((a * temp) / (b + temp)) + Math.log(hum/100);
+      const dewPoint = (b * alpha) / (a - alpha);
+      document.getElementById("kpi-dewpoint").textContent = `${dewPoint.toFixed(1)}°C`;
+
+      // Update header states
+      document.getElementById("header-solar").textContent = `${state.solarWatts}W`;
+      document.getElementById("header-battery").textContent = `${state.batteryPercent}%`;
+      document.getElementById("battery-fill-bar").style.width = `${state.batteryPercent}%`;
+    }
+
+    // Dynamic Line Chart Plotter (Redraws SVG paths with raw mathematical points)
+    function drawRealTimeChart() {
+      const svg = document.getElementById("telemetry-chart");
+      if (!svg) return;
+
+      const strokeTemp = document.getElementById("temp-stroke-path");
+      const strokeHum = document.getElementById("hum-stroke-path");
+      const areaTemp = document.getElementById("temp-area-path");
+      const areaHum = document.getElementById("hum-area-path");
+
+      const width = 500;
+      const height = 120;
+      const maxPts = state.chartHistory.length;
+
+      let tempCoords = [];
+      let humCoords = [];
+
+      for(let i=0; i<maxPts; i++) {
+        const item = state.chartHistory[i];
+        const x = (i / (maxPts - 1)) * width;
+        
+        // Scale temp (15°C to 45°C) to SVG height (95px to 10px)
+        const yTemp = 100 - ((item.temp - 15) / 30) * 80;
+        
+        // Scale hum (30% to 100%) to SVG height (95px to 10px)
+        const yHum = 100 - ((item.hum - 30) / 70) * 80;
+
+        tempCoords.push({x, y: yTemp});
+        humCoords.push({x, y: yHum});
+      }
+
+      // Generate SVG path string with simple polylines
+      let tempPathStr = `M ${tempCoords[0].x} ${tempCoords[0].y}`;
+      let humPathStr = `M ${humCoords[0].x} ${humCoords[0].y}`;
+
+      for(let i=1; i<maxPts; i++) {
+        tempPathStr += ` L ${tempCoords[i].x} ${tempCoords[i].y}`;
+        humPathStr += ` L ${humCoords[i].x} ${humCoords[i].y}`;
+      }
+
+      // Generate Area path strings
+      const tempAreaStr = `${tempPathStr} L ${tempCoords[maxPts-1].x} ${height} L ${tempCoords[0].x} ${height} Z`;
+      const humAreaStr = `${humPathStr} L ${humCoords[maxPts-1].x} ${height} L ${humCoords[0].x} ${height} Z`;
+
+      // Set attributes
+      strokeTemp.setAttribute("d", tempPathStr);
+      strokeHum.setAttribute("d", humPathStr);
+      areaTemp.setAttribute("d", tempAreaStr);
+      areaHum.setAttribute("d", humAreaStr);
+    }
+
+    // Modal Control triggers
+    function triggerExport(type) {
+      const modal = document.getElementById("export-modal");
+      const title = document.getElementById("modal-title");
+      const content = document.getElementById("modal-content");
+      const actBtn = document.getElementById("modal-action-btn");
+      const icon = document.getElementById("modal-icon");
+
+      // Reset hidden state
+      modal.classList.remove("hidden");
+
+      if (type === 'report') {
+        title.textContent = "AI Storage Environmental Report";
+        icon.className = "w-5 h-5 text-neon-cyan";
+        content.innerHTML = `================ ONIONVENT STORAGE SUMMARY ================
+TIMESTAMP: ${new Date().toISOString()}
+W-NODE ID: IN-W2-0941
+STATUS: ${document.getElementById("status-card-text").textContent}
+-----------------------------------------------------------
+1. ENVIRONMENT DATA:
+   Ambient Temperature : ${state.temperature.toFixed(1)} °C
+   Relative Humidity   : ${state.humidity}%
+   Dew Point           : ${document.getElementById("kpi-dewpoint").textContent}
+   CO2/Ethylene Gas    : ${state.gasLevel} ppm
+   
+2. INFRASTRUCTURE STATE:
+   Axial Exhaust Fan   : ${document.getElementById("warehouse-fan-badge").textContent}
+   Ultrasonic Fogger   : ${document.getElementById("warehouse-humidifier-badge").textContent}
+   Active System Load  : ${state.powerUsage} Watts
+   Solar Panel Input   : ${state.solarWatts} Watts
+   Battery Bank level  : ${state.batteryPercent}%
+
+3. AI INFERRED ANALYTICS:
+   Calculated Health   : ${state.health}%
+   Shelf Life Span     : ${state.shelfLife} Days
+   Current Decay Risk  : ${state.spoilageRisk}%
+   Store Efficiency    : ${state.storageEfficiency}%
+
+RECOMMENDED STRATEGY : ${state.health < 80 ? 'RELEASE STOCK IMMEDIATELY (Decay alert)' : 'HOLD STOCK FOR MARKET CLIMB'}
+===========================================================`;
+        
+        actBtn.textContent = "Copy to Clipboard";
+        actBtn.onclick = function() {
+          navigator.clipboard.writeText(content.textContent);
+          alert("Report copied securely to clipboard.");
+          closeModal();
+        };
+
+      } else if (type === 'csv') {
+        title.textContent = "Telemetry CSV Downloader";
+        icon.className = "w-5 h-5 text-neon-green";
+        
+        let csvContent = "Timestamp,Temp_C,Humidity_Pct,Fan_RPM,Gas_PPM,Battery_Pct,Status\\n";
+        const dateNow = new Date();
+        for(let i=0; i<15; i++) {
+          const pastTime = new Date(dateNow.getTime() - (15-i) * 60000).toISOString();
+          csvContent += `${pastTime},${(state.temperature - (Math.random()*2)).toFixed(1)},${state.humidity - Math.round(Math.random()*5)},850,${state.gasLevel - i},${state.batteryPercent},${state.health > 85 ? 'GOOD' : 'WARNING'}\\n`;
+        }
+
+        content.textContent = csvContent;
+        actBtn.textContent = "Download CSV File";
+        actBtn.onclick = function() {
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.setAttribute("href", url);
+          link.setAttribute("download", `onionvent_telemetry_${Date.now()}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          closeModal();
+        };
+
+      } else if (type === 'pdf') {
+        closeModal();
+        window.print();
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("export-modal").classList.add("hidden");
+    }
+  </script>
+
+</body>
+</html>
